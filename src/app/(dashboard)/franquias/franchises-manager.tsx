@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import { createFranchise, updateFranchise, deleteFranchise } from "./actions";
 import { importFranchisesFromXlsx } from "./import-action";
-import { cn } from "@/lib/utils";
+import { cn, maskCnpj, maskCep, maskPhone, maskIe } from "@/lib/utils";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useConfirm } from "@/hooks/use-confirm";
@@ -129,13 +129,13 @@ export function FranchisesManager({ franchises, commercialUsers = [] }: Props) {
   function openEdit(f: Franchise) {
     setEditing(f);
     setName(f.name); setCity(f.city || ""); setState(f.state || ""); setSegment(f.segment); setStoreType(f.store_type || "loja"); setStatus(f.status);
-    setPhone(f.phone || ""); setWhatsapp(f.whatsapp || ""); setEmail(f.email || "");
+    setPhone(maskPhone(f.phone || "")); setWhatsapp(maskPhone(f.whatsapp || "")); setEmail(f.email || "");
     setInstagram(f.instagram || ""); setFacebook(f.facebook || ""); setTiktok(f.tiktok || "");
     setWebsite(f.website || ""); setLogoUrl(f.logo_url || ""); setAddress(f.address || "");
-    setNeighborhood(f.neighborhood || ""); setCep(f.cep || ""); setCnpj(f.cnpj || "");
+    setNeighborhood(f.neighborhood || ""); setCep(maskCep(f.cep || "")); setCnpj(maskCnpj(f.cnpj || ""));
     setOpeningHours(f.opening_hours || ""); setManagerName(f.manager_name || ""); setOpeningDate(f.opening_date || ""); setSellerId(f.seller_id || "");
     setExternalId(f.external_id?.toString() || ""); setRazaoSocial(f.razao_social || "");
-    setInscricaoEstadual(f.inscricao_estadual || ""); setAddressNumber(f.address_number || ""); setComplemento(f.complemento || "");
+    setInscricaoEstadual(maskIe(f.inscricao_estadual || "", f.state || "")); setAddressNumber(f.address_number || ""); setComplemento(f.complemento || "");
     setError(""); setShowSheet(true);
   }
 
@@ -335,7 +335,7 @@ export function FranchisesManager({ franchises, commercialUsers = [] }: Props) {
               </div>
               <div>
                 <label className="text-xs font-medium text-ink-700 mb-1 block">CNPJ</label>
-                <input value={cnpj} onChange={(e) => setCnpj(e.target.value)} className={inputCls} placeholder="00.000.000/0000-00" />
+                <input value={cnpj} inputMode="numeric" onChange={(e) => setCnpj(maskCnpj(e.target.value))} className={inputCls} placeholder="00.000.000/0000-00" />
               </div>
               <div>
                 <label className="text-xs font-medium text-ink-700 mb-1 block">Responsável</label>
@@ -383,7 +383,7 @@ export function FranchisesManager({ franchises, commercialUsers = [] }: Props) {
               </div>
               <div>
                 <label className="text-xs font-medium text-ink-700 mb-1 block">Inscrição Estadual</label>
-                <input value={inscricaoEstadual} onChange={(e) => setInscricaoEstadual(e.target.value)} className={inputCls} placeholder="Inscrição estadual" />
+                <input value={inscricaoEstadual} onChange={(e) => setInscricaoEstadual(maskIe(e.target.value, state))} className={inputCls} placeholder="Inscrição estadual" />
               </div>
             </div>
           </fieldset>
@@ -429,7 +429,7 @@ export function FranchisesManager({ franchises, commercialUsers = [] }: Props) {
               </div>
               <div>
                 <label className="text-xs font-medium text-ink-700 mb-1 block">CEP</label>
-                <input value={cep} onChange={(e) => setCep(e.target.value)} className={inputCls} placeholder="00000-000" />
+                <input value={cep} inputMode="numeric" onChange={(e) => setCep(maskCep(e.target.value))} className={inputCls} placeholder="00000-000" />
               </div>
               <div>
                 <label className="text-xs font-medium text-ink-700 mb-1 block">Cidade</label>
@@ -448,11 +448,11 @@ export function FranchisesManager({ franchises, commercialUsers = [] }: Props) {
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
                 <label className="text-xs font-medium text-ink-700 mb-1 block">Telefone</label>
-                <input value={phone} onChange={(e) => setPhone(e.target.value)} className={inputCls} placeholder="(00) 0000-0000" />
+                <input value={phone} inputMode="tel" onChange={(e) => setPhone(maskPhone(e.target.value))} className={inputCls} placeholder="(00) 0000-0000" />
               </div>
               <div>
                 <label className="text-xs font-medium text-ink-700 mb-1 block">WhatsApp</label>
-                <input value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} className={inputCls} placeholder="5500000000000" />
+                <input value={whatsapp} inputMode="tel" onChange={(e) => setWhatsapp(maskPhone(e.target.value))} className={inputCls} placeholder="(00) 00000-0000" />
               </div>
               <div>
                 <label className="text-xs font-medium text-ink-700 mb-1 block">E-mail</label>
