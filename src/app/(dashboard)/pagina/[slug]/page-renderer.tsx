@@ -405,7 +405,7 @@ export function PageRenderer({ page, collections, folders: initialFolders, allCo
   async function removeItem(id: string) {
     const ok = await confirm({ title: "Remover item", message: "Tem certeza que deseja remover este item? Essa ação não pode ser desfeita.", confirmLabel: "Remover", destructive: true });
     if (!ok) return;
-    startTransition(async () => { await deleteItem(id); toast.success("Item removido"); });
+    startTransition(async () => { const r = await deleteItem(id); if (r?.error) toast.error(r.error); else toast.success("Item removido"); });
   }
 
   const hasFolders = folders.length > 0;
