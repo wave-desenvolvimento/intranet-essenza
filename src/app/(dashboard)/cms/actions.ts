@@ -2,7 +2,11 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
-import { requirePermission } from "@/lib/permissions";
+import { requireAuth, requirePermission } from "@/lib/permissions";
+
+// Itens e pastas: quem decide é o RLS (permissão do CMS ou da página do conteúdo); 42501 = recusado pela policy
+type ActionResult = { error?: string; success?: boolean };
+const NO_PERMISSION: ActionResult = { error: "Sem permissão" };
 import { notifyAllActive } from "@/lib/notify";
 
 function safeJsonParse(str: string, fallback: unknown = null) {
@@ -148,8 +152,8 @@ export async function deleteField(id: string) {
 
 // === Items ===
 
-export async function createItem(formData: FormData) {
-  const p = await requirePermission("cms", "create"); if (p.error) return p;
+export async function createItem(formData: FormData): Promise<ActionResult> {
+  await requireAuth();
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
@@ -182,7 +186,7 @@ export async function createItem(formData: FormData) {
     tags,
   });
 
-  if (error) return { error: "Erro ao criar item." };
+  if (error) return error.code === "42501" ? NO_PERMISSION : { error: "Erro ao criar item." };
 
   // Notify on publish
   if (status === "published") {
@@ -193,8 +197,8 @@ export async function createItem(formData: FormData) {
   return { success: true };
 }
 
-export async function updateItem(formData: FormData) {
-  const p = await requirePermission("cms", "edit"); if (p.error) return p;
+export async function updateItem(formData: FormData): Promise<ActionResult> {
+  await requireAuth();
   const supabase = await createClient();
   const id = formData.get("id") as string;
   const dataRaw = formData.get("data") as string;
@@ -207,7 +211,7 @@ export async function updateItem(formData: FormData) {
 
   const tags = tagsRaw ? (safeJsonParse(tagsRaw, []) as string[]) : [];
 
-  const { error } = await supabase
+  const { data: updated, error } = await supabase
     .from("cms_items")
     .update({
       data: safeJsonParse(dataRaw, {}),
@@ -216,19 +220,22 @@ export async function updateItem(formData: FormData) {
       expires_at: expiresAt || null,
       tags,
     })
-    .eq("id", id);
+    .eq("id", id)
+    .select("id");
 
   if (error) return { error: "Erro ao atualizar item." };
+  if (!updated?.length) return NO_PERMISSION;
 
   revalidatePath("/cms");
   return { success: true };
 }
 
-export async function deleteItem(id: string) {
-  const p = await requirePermission("cms", "delete"); if (p.error) return p;
+export async function deleteItem(id: string): Promise<ActionResult> {
+  await requireAuth();
   const supabase = await createClient();
-  const { error } = await supabase.from("cms_items").delete().eq("id", id);
+  const { data: removed, error } = await supabase.from("cms_items").delete().eq("id", id).select("id");
   if (error) return { error: "Erro ao remover item." };
+  if (!removed?.length) return NO_PERMISSION;
 
   revalidatePath("/cms");
   return { success: true };
@@ -260,29 +267,31 @@ export async function reorderFields(orderedIds: string[]) {
   return { success: true };
 }
 
-export async function bulkUpdateStatus(ids: string[], status: string) {
-  const p = await requirePermission("cms", "edit"); if (p.error) return p;
+export async function bulkUpdateStatus(ids: string[], status: string): Promise<ActionResult> {
+  await requireAuth();
   if (!["draft", "published", "archived"].includes(status)) return { error: "Status invalido" };
   const supabase = await createClient();
-  const { error } = await supabase.from("cms_items").update({ status }).in("id", ids);
+  const { data: updated, error } = await supabase.from("cms_items").update({ status }).in("id", ids).select("id");
   if (error) return { error: error.message };
+  if ((updated?.length ?? 0) < ids.length) return NO_PERMISSION;
   revalidatePath("/cms");
   return { success: true };
 }
 
-export async function bulkDeleteItems(ids: string[]) {
-  const p = await requirePermission("cms", "delete"); if (p.error) return p;
+export async function bulkDeleteItems(ids: string[]): Promise<ActionResult> {
+  await requireAuth();
   const supabase = await createClient();
-  const { error } = await supabase.from("cms_items").delete().in("id", ids);
+  const { data: removed, error } = await supabase.from("cms_items").delete().in("id", ids).select("id");
   if (error) return { error: error.message };
+  if ((removed?.length ?? 0) < ids.length) return NO_PERMISSION;
   revalidatePath("/cms");
   return { success: true };
 }
 
 // === Duplicate ===
 
-export async function duplicateItem(id: string) {
-  const p = await requirePermission("cms", "create"); if (p.error) return p;
+export async function duplicateItem(id: string): Promise<ActionResult> {
+  await requireAuth();
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
@@ -307,7 +316,7 @@ export async function duplicateItem(id: string) {
     tags: item.tags || [],
   });
 
-  if (error) return { error: "Erro ao duplicar item." };
+  if (error) return error.code === "42501" ? NO_PERMISSION : { error: "Erro ao duplicar item." };
   revalidatePath("/cms");
   return { success: true };
 }

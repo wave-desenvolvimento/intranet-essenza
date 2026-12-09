@@ -2,7 +2,11 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
-import { requirePermission } from "@/lib/permissions";
+import { requireAuth } from "@/lib/permissions";
+
+// Quem decide é o RLS (permissão do CMS ou da página da pasta); 42501 = recusado pela policy
+type ActionResult = { error?: string; success?: boolean };
+const NO_PERMISSION: ActionResult = { error: "Sem permissão" };
 
 // === Types ===
 
@@ -25,9 +29,8 @@ export interface Folder {
 
 // === Mutations ===
 
-export async function createFolder(formData: FormData) {
-  const p = await requirePermission("cms", "create");
-  if (p.error) return p;
+export async function createFolder(formData: FormData): Promise<ActionResult> {
+  await requireAuth();
 
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -61,15 +64,14 @@ export async function createFolder(formData: FormData) {
     created_by: user?.id,
   });
 
-  if (error) return { error: "Erro ao criar pasta." };
+  if (error) return error.code === "42501" ? NO_PERMISSION : { error: "Erro ao criar pasta." };
 
   revalidatePath("/pagina");
   return { success: true };
 }
 
-export async function updateFolder(formData: FormData) {
-  const p = await requirePermission("cms", "edit");
-  if (p.error) return p;
+export async function updateFolder(formData: FormData): Promise<ActionResult> {
+  await requireAuth();
 
   const supabase = await createClient();
   const id = formData.get("id") as string;
@@ -81,7 +83,7 @@ export async function updateFolder(formData: FormData) {
 
   if (!id || !name) return { error: "Dados inválidos." };
 
-  const { error } = await supabase
+  const { data: updated, error } = await supabase
     .from("cms_folders")
     .update({
       name,
@@ -90,29 +92,30 @@ export async function updateFolder(formData: FormData) {
       collection_id: collectionId || null,
       view_type: viewType || null,
     })
-    .eq("id", id);
+    .eq("id", id)
+    .select("id");
 
   if (error) return { error: "Erro ao atualizar pasta." };
+  if (!updated?.length) return NO_PERMISSION;
 
   revalidatePath("/pagina");
   return { success: true };
 }
 
-export async function deleteFolder(id: string) {
-  const p = await requirePermission("cms", "delete");
-  if (p.error) return p;
+export async function deleteFolder(id: string): Promise<ActionResult> {
+  await requireAuth();
 
   const supabase = await createClient();
-  const { error } = await supabase.from("cms_folders").delete().eq("id", id);
+  const { data: removed, error } = await supabase.from("cms_folders").delete().eq("id", id).select("id");
   if (error) return { error: "Erro ao remover pasta." };
+  if (!removed?.length) return NO_PERMISSION;
 
   revalidatePath("/pagina");
   return { success: true };
 }
 
-export async function moveFolder(id: string, newParentId: string | null) {
-  const p = await requirePermission("cms", "edit");
-  if (p.error) return p;
+export async function moveFolder(id: string, newParentId: string | null): Promise<ActionResult> {
+  await requireAuth();
 
   // Prevent moving folder into itself or its children
   if (newParentId) {
@@ -132,28 +135,31 @@ export async function moveFolder(id: string, newParentId: string | null) {
   }
 
   const supabase = await createClient();
-  const { error } = await supabase
+  const { data: moved, error } = await supabase
     .from("cms_folders")
     .update({ parent_id: newParentId })
-    .eq("id", id);
+    .eq("id", id)
+    .select("id");
 
   if (error) return { error: "Erro ao mover pasta." };
+  if (!moved?.length) return NO_PERMISSION;
 
   revalidatePath("/pagina");
   return { success: true };
 }
 
-export async function moveItemsToFolder(itemIds: string[], folderId: string | null) {
-  const p = await requirePermission("cms", "edit");
-  if (p.error) return p;
+export async function moveItemsToFolder(itemIds: string[], folderId: string | null): Promise<ActionResult> {
+  await requireAuth();
 
   const supabase = await createClient();
-  const { error } = await supabase
+  const { data: moved, error } = await supabase
     .from("cms_items")
     .update({ folder_id: folderId })
-    .in("id", itemIds);
+    .in("id", itemIds)
+    .select("id");
 
   if (error) return { error: "Erro ao mover itens." };
+  if ((moved?.length ?? 0) < itemIds.length) return NO_PERMISSION;
 
   revalidatePath("/pagina");
   return { success: true };
