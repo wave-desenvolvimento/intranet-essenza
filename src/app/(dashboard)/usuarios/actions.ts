@@ -94,8 +94,10 @@ export async function inviteUser(formData: FormData) {
       ...(scope.isStaff && { external_id: externalId, comissao_percentual: comissaoPercentual }),
     })
     .eq("id", userId);
-  const { error: rolesError } = await admin.from("user_roles").insert(
-    roleIds.map((roleId) => ({ user_id: userId, role_id: roleId }))
+  // Reconvite de quem ainda não aceitou: o acesso já existe e não pode virar erro
+  const { error: rolesError } = await admin.from("user_roles").upsert(
+    roleIds.map((roleId) => ({ user_id: userId, role_id: roleId })),
+    { onConflict: "user_id,role_id", ignoreDuplicates: true }
   );
   if (profileError || rolesError) return { error: "Usuário convidado, mas houve erro ao salvar franquia ou acesso." };
 
