@@ -3,6 +3,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { rateLimit } from "@/lib/rate-limit";
+import { authErrorMessage } from "@/lib/auth-error";
 import { z } from "zod/v4";
 
 const loginSchema = z.object({
@@ -29,7 +30,7 @@ export async function login(formData: FormData) {
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
 
   if (error) {
-    return { error: "E-mail ou senha incorretos." };
+    return { error: authErrorMessage(error, "Não foi possível entrar agora. Tente novamente em instantes.") };
   }
 
   const { data: profile } = await supabase.from("profiles").select("status").eq("id", data.user.id).single();
@@ -57,7 +58,7 @@ export async function resetPassword(formData: FormData) {
   });
 
   if (error) {
-    return { error: "Erro ao enviar e-mail de recuperação." };
+    return { error: authErrorMessage(error, "Erro ao enviar e-mail de recuperação.") };
   }
 
   return { success: "E-mail de recuperação enviado. Verifique sua caixa de entrada." };

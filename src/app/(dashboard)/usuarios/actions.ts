@@ -7,6 +7,7 @@ import { notifyUsers } from "@/lib/notify";
 import { z } from "zod";
 import { requirePermission, getRolesForContext, getUserRoleLevel, getUserScope } from "@/lib/permissions";
 import { logAudit } from "@/lib/audit";
+import { authErrorMessage } from "@/lib/auth-error";
 
 const userSchema = z.object({
   fullName: z.string().trim().min(1),
@@ -78,8 +79,7 @@ export async function inviteUser(formData: FormData) {
   });
 
   if (createError) {
-    if (createError.message.includes("already")) return { error: "Este e-mail já está cadastrado." };
-    return { error: "Erro ao criar usuário." };
+    return { error: authErrorMessage(createError, `Erro ao criar usuário: ${createError.message}`) };
   }
 
   const userId = userData.user.id;

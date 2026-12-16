@@ -1,16 +1,19 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { use, useState, useTransition } from "react";
 import { Eye, EyeOff, ArrowRight, Check, Loader2, X, Headset } from "lucide-react";
 import { BrandLogo } from "@/components/layout/brand-logo";
 import { login, resetPassword } from "./actions";
 import { createClient } from "@/lib/supabase/client";
+import { authErrorMessage } from "@/lib/auth-error";
 
-export default function LoginPage() {
+export default function LoginPage({ searchParams }: { searchParams: Promise<{ erro?: string }> }) {
+  const { erro } = use(searchParams);
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(erro ? authErrorMessage({ code: erro }, "Não foi possível abrir o link. Tente novamente.") : "");
   const [success, setSuccess] = useState("");
+  const [email, setEmail] = useState("");
   const [isPending, startTransition] = useTransition();
   const [supportOpen, setSupportOpen] = useState(false);
   const [supportStatus, setSupportStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
@@ -19,6 +22,8 @@ export default function LoginPage() {
   function handleLogin(formData: FormData) {
     setError("");
     setSuccess("");
+    // O React limpa o formulário após a action; sem isso "Esqueceu a senha?" iria sem e-mail
+    setEmail(formData.get("email") as string);
     startTransition(async () => {
       const result = await login(formData);
       if (result?.error) setError(result.error);
@@ -118,6 +123,7 @@ export default function LoginPage() {
                 id="email"
                 name="email"
                 type="email"
+                defaultValue={email}
                 autoComplete="email"
                 placeholder="seu@email.com"
                 required

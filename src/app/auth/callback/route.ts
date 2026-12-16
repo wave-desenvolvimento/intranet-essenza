@@ -12,6 +12,8 @@ export async function GET(request: Request) {
   const next = nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : "/inicio";
 
   const supabase = await createClient();
+  // O /verify do Supabase devolve a falha em error_code; a tela de login mostra o motivo
+  let reason = searchParams.get("error_code") ?? "link_invalid";
 
   // Handle PKCE flow (code exchange)
   if (code) {
@@ -22,6 +24,7 @@ export async function GET(request: Request) {
       }
       return NextResponse.redirect(`${origin}${next}`);
     }
+    reason = error.code ?? reason;
   }
 
   // Handle implicit flow (token_hash - used by invite, recovery, magic link)
@@ -36,9 +39,10 @@ export async function GET(request: Request) {
       }
       return NextResponse.redirect(`${origin}${next}`);
     }
+    reason = error.code ?? reason;
   }
 
-  return NextResponse.redirect(`${origin}/login`);
+  return NextResponse.redirect(`${origin}/login?erro=${encodeURIComponent(reason)}`);
 }
 
 function shouldSetPassword(user: { user_metadata?: Record<string, unknown>; app_metadata?: Record<string, unknown> } | null, type: string | null): boolean {

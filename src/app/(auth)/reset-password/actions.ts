@@ -1,6 +1,7 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { authErrorMessage } from "@/lib/auth-error";
 import { z } from "zod/v4";
 
 const passwordSchema = z.object({
@@ -24,7 +25,7 @@ export async function updatePassword(formData: FormData) {
   });
 
   if (error) {
-    return { error: "Erro ao atualizar senha. O link pode ter expirado." };
+    return { error: authErrorMessage(error, "Erro ao atualizar senha. O link pode ter expirado.") };
   }
 
   return { success: true };
