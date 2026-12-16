@@ -1,36 +1,32 @@
 <!DOCTYPE html>
-<html>
-<head><meta charset="utf-8" /><meta name="viewport" content="width=device-width" /></head>
-<body style="background-color:#faf9f7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;margin:0;padding:0">
-  <table width="100%" cellpadding="0" cellspacing="0" style="padding:32px 16px">
-    <tr><td align="center">
-      <table width="480" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:12px;padding:32px;box-shadow:0 1px 3px rgba(0,0,0,0.06)">
-        <tr><td align="center" style="padding-bottom:16px">
-          <img src="https://intranet-essenza.vercel.app/assets/logo.svg" width="80" height="80" alt="Essenza" />
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light" />
+  <title>Confirme seu e-mail</title>
+</head>
+<body style="margin:0;padding:0;background-color:#faf9f7;font-family:Comfortaa,'Segoe UI',Helvetica,Arial,sans-serif">
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0">Falta só confirmar seu endereço de e-mail.</div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#faf9f7">
+    <tr><td align="center" style="padding:32px 16px">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="max-width:520px;border:1px solid #ebe8e3;border-radius:16px;overflow:hidden">
+        <tr><td align="center" bgcolor="#f0e8d6" style="padding:28px 24px">
+          <img src="https://intranet-essenza.vercel.app/assets/logo-email.png" width="180" alt="Empório Essenza Serra Gaúcha" style="display:block;width:180px;height:auto;border:0;color:#4b3838;font-size:20px;font-weight:700" />
         </td></tr>
-        <tr><td><hr style="border:none;border-top:1px solid #e8e5df;margin:16px 0" /></td></tr>
-        <tr><td style="font-size:16px;color:#18160f;padding-bottom:8px">
-          Confirme seu e-mail
-        </td></tr>
-        <tr><td style="font-size:14px;color:#6b6b5e;line-height:22px;padding-bottom:24px">
-          Obrigado por se cadastrar no Hub Essenza. Clique no botão abaixo para confirmar seu endereço de e-mail e ativar sua conta.
-        </td></tr>
-        <tr><td align="center" style="padding-bottom:24px">
-          <a href="{{ .ConfirmationURL }}" style="display:inline-block;background-color:#878a62;color:#ffffff;font-size:14px;font-weight:500;text-decoration:none;padding:12px 32px;border-radius:8px">
-            Confirmar e-mail
-          </a>
-        </td></tr>
-        <tr><td style="font-size:12px;color:#9b9b8e;line-height:20px">
-          Se o botão não funcionar, copie e cole o link abaixo no seu navegador:
-        </td></tr>
-        <tr><td style="font-size:12px;color:#878a62;word-break:break-all;padding-bottom:16px">
-          {{ .ConfirmationURL }}
-        </td></tr>
-        <tr><td><hr style="border:none;border-top:1px solid #e8e5df;margin:16px 0" /></td></tr>
-        <tr><td style="font-size:10px;color:#9b9b8e;text-align:center">
-          &copy; 2026 Emp&oacute;rio Essenza Serra Ga&uacute;cha
+        <tr><td style="padding:36px 32px 32px">
+          <h1 style="margin:0 0 12px;font-size:22px;line-height:30px;font-weight:700;color:#18160f">Confirme seu e-mail</h1>
+          <p style="margin:0 0 28px;font-size:15px;line-height:25px;color:#64605a">Boas-vindas ao Hub Empório Essenza! Clique no botão para confirmar seu e-mail e ativar sua conta.</p>
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto 28px">
+            <tr><td align="center" bgcolor="#5a5735" style="border-radius:12px">
+              <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:14px 36px;font-size:15px;line-height:20px;font-weight:700;color:#ffffff;text-decoration:none">Confirmar e-mail</a>
+            </td></tr>
+          </table>
+          <p style="margin:0;font-size:13px;line-height:21px;color:#64605a">Se você não criou esta conta, ignore este e-mail.</p>
+          <p style="margin:24px 0 0;padding-top:20px;border-top:1px solid #ebe8e3;font-size:12px;line-height:19px;color:#7a746c">Se o botão não funcionar, copie e cole este link no navegador:<br /><span style="color:#5a5735;word-break:break-all">{{ .ConfirmationURL }}</span></p>
         </td></tr>
       </table>
+      <p style="margin:20px 0 0;font-size:12px;line-height:19px;color:#7a746c">Empório Essenza Serra Gaúcha<br />E-mail automático do Hub Empório Essenza</p>
     </td></tr>
   </table>
 </body>

@@ -1,6 +1,5 @@
-import {
-  Html, Head, Body, Container, Section, Text, Hr, Tailwind, Img,
-} from "@react-email/components";
+import { Text } from "@react-email/components";
+import { Divider, EmailLayout } from "./layout";
 
 interface OrderItem {
   productName: string;
@@ -30,91 +29,62 @@ OrderNotificationEmail.PreviewProps = {
   total: 1091.40,
   notes: "Entregar até sexta-feira. Preferência por envio via transportadora.",
   createdAt: new Date().toISOString(),
-  createdBy: "Ana Paula Favero",
+  createdBy: "Ana Paula Fávero",
 } satisfies OrderEmailProps;
 
-const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "/static";
+const brl = (value: number) => value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+const line = { margin: "0 0 4px", fontSize: 14, lineHeight: "23px", color: "#64605a" } as const;
+const strong = { color: "#18160f" } as const;
+const th = { padding: "8px 0 8px 8px", fontSize: 12, color: "#7a746c", textAlign: "right", borderBottom: "1px solid #ebe8e3" } as const;
+const td = { padding: "10px 0 10px 8px", fontSize: 13, color: "#64605a", textAlign: "right", borderBottom: "1px solid #f3f1ee" } as const;
+const first = { textAlign: "left", paddingLeft: 0 } as const;
 
 export function OrderNotificationEmail({ franchiseName, orderId, items, total, notes, createdAt, createdBy }: OrderEmailProps) {
+  // O servidor roda em UTC
+  const date = new Date(createdAt).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Sao_Paulo" });
+
   return (
-    <Html>
-      <Head />
-      <Tailwind>
-        <Body className="bg-[#faf9f7] font-sans">
-          <Container className="mx-auto max-w-[520px] px-4 py-8">
-            <Section className="rounded-xl bg-white p-8 shadow-sm">
-              <Img
-                src="https://intranet-essenza.vercel.app/_next/static/media/logo.0-7z6gznwvp2a.svg"
-                width="160"
-                height="auto"
-                alt="Empório Essenza"
-                className="mx-auto mb-2"
-              />
-              <Text className="text-sm text-[#6b6b5e] text-center mb-4">
-                Novo pedido recebido
-              </Text>
+    <EmailLayout title="Novo pedido recebido" preview={`${franchiseName} · ${brl(total)}`}>
+      <Text style={line}><strong style={strong}>Franquia:</strong> {franchiseName}</Text>
+      <Text style={line}><strong style={strong}>Pedido:</strong> #{orderId.slice(0, 8)}</Text>
+      <Text style={line}><strong style={strong}>Solicitado por:</strong> {createdBy}</Text>
+      <Text style={line}><strong style={strong}>Data:</strong> {date}</Text>
 
-              <Hr className="border-[#e8e5df] my-4" />
+      <Divider />
 
-              <Text className="text-sm text-[#6b6b5e] mb-1">
-                <strong className="text-[#18160f]">Franquia:</strong> {franchiseName}
-              </Text>
-              <Text className="text-sm text-[#6b6b5e] mb-1">
-                <strong className="text-[#18160f]">Pedido:</strong> #{orderId.slice(0, 8)}
-              </Text>
-              <Text className="text-sm text-[#6b6b5e] mb-1">
-                <strong className="text-[#18160f]">Solicitado por:</strong> {createdBy}
-              </Text>
-              <Text className="text-sm text-[#6b6b5e] mb-4">
-                <strong className="text-[#18160f]">Data:</strong> {new Date(createdAt).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}
-              </Text>
+      <table style={{ width: "100%", borderCollapse: "collapse" }}>
+        <thead>
+          <tr>
+            <th style={{ ...th, ...first }}>Produto</th>
+            <th style={th}>Qtd</th>
+            <th style={th}>Unit.</th>
+            <th style={th}>Subtotal</th>
+          </tr>
+        </thead>
+        <tbody>
+          {items.map((item, i) => (
+            <tr key={i}>
+              <td style={{ ...td, ...first, color: "#18160f" }}>{item.productName}</td>
+              <td style={td}>{item.quantity}</td>
+              <td style={{ ...td, whiteSpace: "nowrap" }}>{brl(item.unitPrice)}</td>
+              <td style={{ ...td, whiteSpace: "nowrap", color: "#18160f", fontWeight: 600 }}>{brl(item.subtotal)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
 
-              <Hr className="border-[#e8e5df] my-4" />
+      <Text style={{ margin: "16px 0 0", fontSize: 18, fontWeight: 700, color: "#18160f", textAlign: "right" }}>
+        Total: {brl(total)}
+      </Text>
 
-              {/* Items table */}
-              <table style={{ width: "100%", borderCollapse: "collapse" }}>
-                <thead>
-                  <tr>
-                    <th style={{ textAlign: "left", padding: "6px 0", fontSize: 11, color: "#9b9b8e", borderBottom: "1px solid #e8e5df" }}>Produto</th>
-                    <th style={{ textAlign: "right", padding: "6px 0", fontSize: 11, color: "#9b9b8e", borderBottom: "1px solid #e8e5df" }}>Qtd</th>
-                    <th style={{ textAlign: "right", padding: "6px 0", fontSize: 11, color: "#9b9b8e", borderBottom: "1px solid #e8e5df" }}>Unit.</th>
-                    <th style={{ textAlign: "right", padding: "6px 0", fontSize: 11, color: "#9b9b8e", borderBottom: "1px solid #e8e5df" }}>Subtotal</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {items.map((item, i) => (
-                    <tr key={i}>
-                      <td style={{ padding: "8px 0", fontSize: 13, color: "#18160f", borderBottom: "1px solid #f0ede8" }}>{item.productName}</td>
-                      <td style={{ padding: "8px 0", fontSize: 13, color: "#6b6b5e", textAlign: "right", borderBottom: "1px solid #f0ede8" }}>{item.quantity}</td>
-                      <td style={{ padding: "8px 0", fontSize: 13, color: "#6b6b5e", textAlign: "right", borderBottom: "1px solid #f0ede8" }}>R$ {item.unitPrice.toFixed(2)}</td>
-                      <td style={{ padding: "8px 0", fontSize: 13, color: "#18160f", fontWeight: 600, textAlign: "right", borderBottom: "1px solid #f0ede8" }}>R$ {item.subtotal.toFixed(2)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-
-              <Text className="text-right text-lg font-bold text-[#18160f] mt-4">
-                Total: R$ {total.toFixed(2)}
-              </Text>
-
-              {notes && (
-                <>
-                  <Hr className="border-[#e8e5df] my-4" />
-                  <Text className="text-sm text-[#6b6b5e]">
-                    <strong className="text-[#18160f]">Observações:</strong> {notes}
-                  </Text>
-                </>
-              )}
-
-              <Hr className="border-[#e8e5df] my-4" />
-              <Text className="text-[10px] text-[#9b9b8e] text-center">
-                Enviado automaticamente pelo Hub Empório Essenza
-              </Text>
-            </Section>
-          </Container>
-        </Body>
-      </Tailwind>
-    </Html>
+      {notes && (
+        <>
+          <Divider />
+          <Text style={line}><strong style={strong}>Observações:</strong> {notes}</Text>
+        </>
+      )}
+    </EmailLayout>
   );
 }
 

@@ -130,12 +130,12 @@ const REPLY_TEMPLATES: Record<string, { subject: string; title: string; body: st
   em_andamento: {
     subject: "Seu chamado está sendo analisado",
     title: "Estamos analisando seu chamado",
-    body: "Recebemos sua solicitacao e nossa equipe ja esta trabalhando nela.\n\nEntraremos em contato assim que tivermos uma resolucao. Se precisar de algo urgente, responda este email.",
+    body: "Recebemos sua solicitação e nossa equipe já está trabalhando nela.\n\nEntraremos em contato assim que tivermos uma resolução. Se precisar de algo urgente, responda este e-mail.",
   },
   resolvido: {
     subject: "Seu chamado foi resolvido",
     title: "Seu chamado foi resolvido",
-    body: "Sua solicitação foi resolvida pela nossa equipe.\n\nCaso o problema persista ou precise de mais ajuda, responda este email ou abra um novo chamado.",
+    body: "Sua solicitação foi resolvida pela nossa equipe.\n\nCaso o problema persista ou precise de mais ajuda, responda este e-mail ou abra um novo chamado.",
   },
 };
 
@@ -171,7 +171,7 @@ export async function replyToTicket(id: string, newStatus: "em_andamento" | "res
     const html = await render(
       NotificationEmail({
         title: template.title,
-        body: `Ola, ${ticket.nome}!\n\n${template.body}`,
+        body: `Olá, ${ticket.nome}!\n\n${template.body}`,
         ctaLabel: "Acessar o Hub",
         ctaUrl: `${baseUrl}/login`,
       }),
